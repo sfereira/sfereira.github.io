@@ -182,6 +182,22 @@
     return text;
   }
 
+  // Version 2 links hold only a relay ID and key. The contact is encrypted on the sender's
+  // iPhone and the relay deletes it after 24 hours, so an expired code shows nothing.
+  async function fetchSealed(value) {
+    const match = /^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/.exec(value);
+    if (!match || !PHOTO_API) throw new Error("format");
+    const response = await fetch(`${PHOTO_API}/v1/cards/${match[1]}`, { cache: "no-store", referrerPolicy: "no-referrer" });
+    if (response.status === 404) throw new Error("expired");
+    if (!response.ok) throw new Error("unavailable");
+    const sealed = new Uint8Array(await response.arrayBuffer());
+    const key = await crypto.subtle.importKey("raw", fromBase64URL(match[2]), "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.slice(0, 12) }, key, sealed.slice(12));
+    const text = new TextDecoder().decode(plain);
+    if (!/^BEGIN:VCARD/i.test(text.trim()) || text.length > 16384) throw new Error("content");
+    return text;
+  }
+
   function fromBase64URL(value) {
     let b64 = value.replace(/-/g, "+").replace(/_/g, "/");
     b64 += "=".repeat((4 - b64.length % 4) % 4);
@@ -359,18 +375,26 @@
     const run = ++generation;
     reset();
     // The whole fragment is passed on, so CardVault also receives the card photo reference.
-    current = { token, appURL: "cardvault://import#" + token, vcard: "", name: "Contact" };
+    current = { token, appURL: "rolodeck://import#" + token, vcard: "", name: "Contact" };
     const [contactToken, photoPart] = token.split("~");
     try {
-      const vcard = await decode(contactToken);
+      const vcard = contactToken.startsWith("2.") ? await fetchSealed(contactToken.slice(2)) : await decode(contactToken);
       if (run !== generation) return;
       current.vcard = vcard;
       current.name = render(vcard);
       showActions(fields(vcard));
       showCardPhoto(photoPart, run);
-    } catch {
+    } catch (error) {
       if (run !== generation) return;
-      $("status").textContent = "This contact link is incomplete. Ask for the QR code again.";
+      $("status").textContent = error.message === "expired"
+        ? "This QR code has expired. Ask them to show you a new one."
+        : error.message === "unavailable" || error.name === "TypeError"
+          ? "This contact couldn’t be loaded. Check your connection and try again."
+          : "This contact link is incomplete. Ask for the QR code again.";
+      if (isAppleMobile) {
+        $("promoText").textContent = "Scan business cards and share your own with a QR code. Free on the App Store.";
+        $("promo").hidden = false;
+      }
     }
   }
 
