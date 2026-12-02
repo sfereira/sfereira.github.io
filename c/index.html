@@ -7,6 +7,17 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://cardvault-share.cardvault-share.workers.dev http://127.0.0.1:8788; base-uri 'none'; form-action 'none'">
 <title>Contact · Founder CardVault</title>
+<meta name="description" content="A contact shared with Founder CardVault. Save it to your phone in one tap.">
+<meta property="og:site_name" content="Founder CardVault">
+<meta property="og:title" content="Contact shared with Founder CardVault">
+<meta property="og:description" content="Open to see the card and save it to your phone.">
+<!-- Safari's Smart App Banner: "Open" when Founder CardVault is installed, "Get" otherwise. The
+     app-argument hands this exact link (with its #fragment) to the app, so it opens the contact.
+     It is written during parsing because Safari reads the tag only while the page loads. -->
+<script>
+  document.write('<meta name="apple-itunes-app" content="app-id=6837894951, app-argument='
+    + encodeURI(location.href).replace(/[",<>]/g, "") + '">');
+</script>
 <!--
   The contact lives only in the URL fragment (#...), which browsers never send to the server.
   It is a raw-DEFLATE, base64url vCard made by CardVault. No cookies, storage or analytics.
@@ -43,6 +54,7 @@
   }
   main { max-width: 460px; margin: 0 auto; display: grid; gap: 22px; }
   .status { text-align: center; color: var(--muted); margin: 0; min-height: 1.4em; font-size: 15px; }
+  .status:empty { display: none; }
 
   /* Grouped section, as in About contact. */
   .group { background: var(--surface); border-radius: 26px; padding: 20px; }
@@ -90,11 +102,28 @@
   .link { background: none; color: var(--accent); min-height: 44px; font-weight: 500; margin-top: 4px; }
   [hidden] { display: none !important; }
   .foot { text-align: center; font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* Reply: send your own details back to the person who shared this card. */
+  .reply { display: flex; gap: 10px; margin-top: 10px; }
+  .reply a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px;
+             border-radius: 14px; background: var(--surface); color: var(--accent);
+             font-weight: 600; text-decoration: none; }
+
+  /* Founder CardVault promotion, shown on iPhone and iPad only. */
+  .promo { display: grid; grid-template-columns: 56px 1fr; gap: 4px 14px; align-items: center; }
+  .promo .icon { grid-row: span 2; width: 56px; height: 56px; border-radius: 13px;
+                 box-shadow: 0 0 0 0.5px var(--line); }
+  .promo h2 { margin: 0; font-size: 17px; line-height: 1.25; }
+  .promo p { margin: 0; font-size: 15px; color: var(--muted); }
+  .promo .cta { grid-column: 1 / -1; margin-top: 14px; display: flex; align-items: center;
+                justify-content: center; min-height: 50px; border-radius: 14px;
+                background: var(--text); color: var(--bg); font-weight: 600; text-decoration: none; }
+  .promo .link { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
 <main>
-  <p class="status" id="status" role="status" aria-live="polite">Opening Founder CardVault…</p>
+  <p class="status" id="status" role="status" aria-live="polite">Opening contact…</p>
   <section class="group" id="cardGroup" hidden>
     <div class="biz" id="biz" role="img">
       <div aria-hidden="true">
@@ -110,8 +139,16 @@
   <!-- The one action stays directly under the card, above the fold on small phones. -->
   <div id="actions" hidden>
     <button class="primary" id="save" type="button">Add to Contacts</button>
-    <button class="link" id="open" type="button">Open in Founder CardVault</button>
+    <div class="reply" id="reply" hidden></div>
   </div>
+  <!-- Only on iPhone and iPad, where the app runs. -->
+  <section class="group promo" id="promo" hidden aria-labelledby="promoTitle">
+    <img class="icon" alt="" src="data:image/jpeg;base64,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">
+    <h2 id="promoTitle">Keep everyone you meet</h2>
+    <p id="promoText">Scan business cards and share your own with a QR code. Free on the App Store.</p>
+    <a class="cta" id="getApp" href="https://apps.apple.com/app/id6837894951">Get Founder CardVault</a>
+    <button class="link" id="open" type="button">Already have it? Open in Founder CardVault</button>
+  </section>
   <section id="aboutGroup" hidden>
     <h2 class="hdr">About</h2>
     <div class="group"><ul class="rows" id="rows"></ul></div>
@@ -134,7 +171,6 @@
   let generation = 0;
   const REPORT_ADDRESS = "sheldon@materiumtech.com";
   let photoRequest = null;   // AbortController for the photo download in flight
-  let fallbackTimer = 0;
   let photoURL = null;       // object URL of the decrypted photo, revoked on change
 
   async function decode(value) {
@@ -192,7 +228,6 @@
   function reset() {
     photoRequest?.abort();
     photoRequest = null;
-    clearTimeout(fallbackTimer);
     if (photoURL) { URL.revokeObjectURL(photoURL); photoURL = null; }
     document.querySelector(".biz-photo")?.remove();
     $("biz").hidden = false;
@@ -203,7 +238,10 @@
     $("cardGroup").hidden = true;
     $("aboutGroup").hidden = true;
     $("actions").hidden = true;
-    $("status").textContent = "Opening Founder CardVault…";
+    $("status").textContent = "Opening contact…";
+    $("reply").replaceChildren();
+    $("reply").hidden = true;
+    $("promo").hidden = true;
     document.title = "Contact · Founder CardVault";
     window.scrollTo(0, 0);
   }
@@ -280,20 +318,38 @@
     }
   }
 
-  function showFallback() {
-    if (document.hidden || !current.vcard) return;
-    $("status").textContent = "Save this contact to your phone.";
+  // iPadOS reports itself as a Mac; a touch screen tells them apart.
+  const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  // The page no longer opens the app by itself: on an iPhone without Founder CardVault that
+  // showed Safari's "address is invalid" alert. With the app installed, the QR link is a
+  // universal link and opens the app directly, so this page is seen mostly by new people.
+  function showActions(f) {
+    $("status").textContent = "";
     $("actions").hidden = false;
+    const first = ((f.FN && f.FN[0]) || "").split(/\s+/)[0];
+    const greeting = "Hi" + (first ? " " + first : "") + ", great to meet you! This is ";
+    const phone = (f.TEL || [])[0], email = (f.EMAIL || [])[0];
+    if (phone) addReply("Text " + (first || "back"), "sms:" + phone.replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(greeting));
+    if (email) addReply("Email " + (first || "back"), "mailto:" + email + "?subject=" + encodeURIComponent("Great to meet you")
+      + "&body=" + encodeURIComponent(greeting));
+    if (isAppleMobile) {
+      $("promoText").textContent = "Save " + (first || "contacts") + " with the card, scan business cards and share your own with a QR code. Free on the App Store.";
+      $("promo").hidden = false;
+    }
+  }
+
+  function addReply(label, href) {
+    const a = Object.assign(document.createElement("a"), { href });
+    a.textContent = label;
+    a.setAttribute("aria-label", label + " your details");
+    $("reply").append(a);
+    $("reply").hidden = false;
   }
 
   function tryApp() {
-    if (!current.appURL) return;
-    $("status").textContent = "Opening Founder CardVault…";
-    // When CardVault is installed iOS offers to open it and this page goes to the background.
-    // Otherwise nothing opens, and the Contacts fallback appears.
-    location.href = current.appURL;
-    clearTimeout(fallbackTimer);
-    fallbackTimer = setTimeout(showFallback, 1600);
+    if (current.appURL) location.href = current.appURL;
   }
 
   // Shows whatever contact the address now carries. Safe to call repeatedly.
@@ -310,8 +366,8 @@
       if (run !== generation) return;
       current.vcard = vcard;
       current.name = render(vcard);
+      showActions(fields(vcard));
       showCardPhoto(photoPart, run);
-      tryApp();
     } catch {
       if (run !== generation) return;
       $("status").textContent = "This contact link is incomplete. Ask for the QR code again.";
@@ -329,9 +385,7 @@
   window.addEventListener("hashchange", load);
   window.addEventListener("pageshow", (event) => { if (event.persisted) load(); });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) return;
-    if (location.hash.slice(1) !== current.token) { load(); return; }
-    if (current.vcard) { clearTimeout(fallbackTimer); fallbackTimer = setTimeout(showFallback, 300); }
+    if (!document.hidden && location.hash.slice(1) !== current.token) load();
   });
 
   load();

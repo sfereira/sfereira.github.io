@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TMHYVHCNVB.com.sfereira.CardVault", "U9JUW2K834.com.sfereira.CardVault.dev"],
+        "components": [
+          { "/": "/c/*", "comment": "Contact QR links" },
+          { "/": "/c" }
+        ]
+      }
+    ]
+  }
+}
